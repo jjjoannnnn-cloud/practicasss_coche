@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 URL = os.environ.get("TARGET_URL", "https://fke12wzwjp.zite.so")
 STATE = Path("state.json")
-SUBJECT = "🚗 ¡Nuevas prácticas de coche disponibles!"
+SUBJECT = "🚨🚗 ¡NUEVAS PRÁCTICAS DE COCHE DISPONIBLES! 🚗🚨"
 SUBJECT_SIN_CAMBIOS = "✅ Sin novedades en las prácticas"
 
 # True = también te llega un correo cuando no hay novedades.
@@ -172,14 +172,18 @@ def envoltorio(contenido):
 </div></body></html>"""
 
 
-def enlace_web(hoyvoy=""):
+def enlace_web(hoyvoy="", destacado=False):
     boton = ""
     if hoyvoy.startswith(("http://", "https://")):
+        if destacado:
+            texto, tam, pad, margen = "👉 RESERVAR EN HOYVOY AHORA", "22px", "20px 36px", "32px 0 0"
+        else:
+            texto, tam, pad, margen = "Reservar en HoyVoy", "17px", "14px 26px", "28px 0 0"
         boton = (
-            '<p style="margin:28px 0 0;">'
+            f'<p style="margin:{margen};">'
             f'<a href="{html.escape(hoyvoy)}" style="background:#2f6b4f;color:#ffffff;'
-            'text-decoration:none;padding:14px 26px;border-radius:8px;font-size:17px;'
-            'font-weight:700;display:inline-block;">Reservar en HoyVoy</a></p>'
+            f'text-decoration:none;padding:{pad};border-radius:10px;font-size:{tam};'
+            f'font-weight:800;display:inline-block;">{texto}</a></p>'
         )
     return (
         boton
@@ -188,23 +192,30 @@ def enlace_web(hoyvoy=""):
     )
 
 
+def titular(n):
+    return "¡NUEVA PRÁCTICA DISPONIBLE!" if n == 1 else f"¡{n} NUEVAS PRÁCTICAS DISPONIBLES!"
+
+
 def build_html(rows, now, hoyvoy=""):
     n = len(rows)
-    intro = (
-        f"Hemos encontrado <b>{n} {'práctica nueva' if n == 1 else 'prácticas nuevas'}</b> "
-        "disponible" + ("" if n == 1 else "s") + "."
+    cartel = (
+        '<div style="background:#d62828;color:#ffffff;padding:26px 18px;border-radius:12px;'
+        'text-align:center;font-size:30px;line-height:1.2;font-weight:900;margin:0 0 14px;">'
+        f'🚨 {titular(n)} 🚨</div>'
+        '<p style="margin:0 0 26px;text-align:center;font-size:20px;font-weight:800;color:#d62828;">'
+        '¡RESERVA YA ANTES DE QUE LA COJAN!</p>'
     )
     return envoltorio(
-        f'<p style="margin:0 0 24px;">{intro}</p>{tabla_html(rows)}{enlace_web(hoyvoy)}'
+        f'{cartel}{tabla_html(rows)}{enlace_web(hoyvoy, destacado=True)}'
         f'<p style="margin:20px 0 0;font-size:13px;color:#8a8a8a;">Detectado el {now}</p>'
     )
 
 
 def build_text(rows, now, hoyvoy=""):
-    out = [SUBJECT, ""]
+    out = [f"🚨 {titular(len(rows))} 🚨", "¡RESERVA YA ANTES DE QUE LA COJAN!", ""]
     out += ["• " + " · ".join(r) for r in rows]
     if hoyvoy:
-        out += ["", f"Reservar en HoyVoy: {hoyvoy}"]
+        out += ["", f"👉 RESERVAR EN HOYVOY AHORA: {hoyvoy}"]
     out += ["", f"Web: {URL}", f"Detectado el {now}"]
     return "\n".join(out)
 
